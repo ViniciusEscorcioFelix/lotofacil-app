@@ -364,8 +364,7 @@ export default function App() {
           }
         } else {
           // CSV
-          const lines = content.split(/?
-/).filter(Boolean);
+          const lines = content.split(/\r?\n/).filter(Boolean);
           lines.forEach((line, i) => {
             if (i === 0 && line.toLowerCase().includes('contest_number')) return;
             const match = line.match(/^(\d+)[;,]([^;,]+)[;,]([^;,]+)[;,]"?([0-9,\s]+)"?/);
@@ -407,12 +406,9 @@ export default function App() {
       content = JSON.stringify(stats.sorted, null, 2);
       mime = 'application/json';
     } else if (format === 'csv') {
-      const header = 'contest_number,contest,date,drawn_values
-';
+      const header = "contest_number,contest,date,drawn_values\n";
       const rows = stats.sorted
-        .map(c => `${c.contest_number},${c.contest},${c.date},"${c.drawn_values}"`)
-        .join('
-');
+        .map(c => `${c.contest_number},${c.contest},${c.date},"${c.drawn_values}"`) .join("\n");
       content = header + rows;
       mime = 'text/csv';
     } else if (format === 'sql') {
@@ -421,8 +417,7 @@ export default function App() {
           c =>
             `INSERT OR REPLACE INTO contest_results (contest_number, contest, date, drawn_values) VALUES (${c.contest_number}, '${c.contest}', '${c.date}', '${c.drawn_values}');`
         )
-        .join('
-');
+        .join("\n");
     }
 
     const blob = new Blob([content], { type: mime });
@@ -438,8 +433,7 @@ export default function App() {
     if (generatedGames.length === 0) return;
     const text = generatedGames
       .map((g, i) => `Jogo ${String(i + 1).padStart(2, '0')}: ${g.numbers.map(formatNum).join(' ')}`)
-      .join('
-');
+      .join("\n");
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
